@@ -72,6 +72,17 @@ export default async function Home() {
 						const capacity =
 							typeof event.capacity === "number" ? event.capacity : null
 						const isFull = capacity !== null && registrationCount >= capacity
+						const remainingSeats =
+							capacity !== null
+								? Math.max(capacity - registrationCount, 0)
+								: null
+						const deadlineTime = event.registrationDeadline
+							? new Date(event.registrationDeadline).getTime()
+							: null
+						const isDeadlinePassed =
+							deadlineTime !== null && !Number.isNaN(deadlineTime)
+								? Date.now() > deadlineTime
+								: false
 						return (
 							<div
 								key={event._id.toString()}
@@ -101,11 +112,16 @@ export default async function Home() {
 										</div>
 										<p className="text-sm text-zinc-600">{event.location}</p>
 										<div className="text-xs text-zinc-500">
-											Registrations: {registrationCount}
+											Filled: {registrationCount}
 											{capacity !== null && (
 												<span className="ml-2">/ {capacity} capacity</span>
 											)}
 										</div>
+										{capacity !== null && (
+											<div className="text-xs text-zinc-500">
+												Remaining: {remainingSeats}
+											</div>
+										)}
 									</div>
 								</div>
 
@@ -115,6 +131,7 @@ export default async function Home() {
 											eventId={event._id.toString()}
 											isRegistered={isRegistered}
 											isFull={isFull}
+											isDeadlinePassed={isDeadlinePassed}
 										/>
 									) : session?.user ? (
 										<div className="inline-flex w-full items-center justify-center rounded-2xl border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-600">

@@ -191,7 +191,10 @@ export default async function DashboardPage() {
 							events={serializedEvents}
 							registrationCounts={registrationCounts}
 							registrantsByEvent={registrantsByEvent}
-							onDelete={deleteEvent}
+							onDelete={async formData => {
+								"use server"
+								await deleteEvent(formData)
+							}}
 						/>
 					)}
 				</div>

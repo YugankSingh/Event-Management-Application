@@ -2,6 +2,7 @@ import Link from "next/link"
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/auth"
 import AuthButtons from "@/app/components/AuthButtons"
+import NotificationBell from "@/app/components/NotificationBell"
 
 export default async function Navbar() {
 	const session = await getServerSession(authOptions)
@@ -20,6 +21,7 @@ export default async function Navbar() {
 					</div>
 				</div>
 				<div className="flex items-center gap-3">
+					{session?.user && <NotificationBell />}
 					<AuthButtons
 						isAuthenticated={Boolean(session?.user)}
 						role={session?.user?.role}

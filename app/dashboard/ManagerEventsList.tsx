@@ -1,7 +1,9 @@
 "use client"
 
 import { useMemo, useState } from "react"
+import type { MouseEvent } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 
 export type ManagerEvent = {
 	id: string
@@ -18,7 +20,7 @@ type ManagerEventsListProps = {
 	events: ManagerEvent[]
 	registrationCounts: Record<string, number>
 	registrantsByEvent: Record<string, Registrant[]>
-	onDelete: (formData: FormData) => Promise<unknown>
+	onDelete: (formData: FormData) => Promise<void>
 }
 
 export default function ManagerEventsList({
@@ -28,6 +30,7 @@ export default function ManagerEventsList({
 	onDelete,
 }: ManagerEventsListProps) {
 	const [openEvents, setOpenEvents] = useState<Record<string, boolean>>({})
+	const router = useRouter()
 
 	const toggles = useMemo(() => {
 		const map: Record<string, boolean> = {}
@@ -41,6 +44,17 @@ export default function ManagerEventsList({
 		setOpenEvents(prev => ({ ...prev, [eventId]: !prev[eventId] }))
 	}
 
+	const handleCardClick = (
+		eventId: string,
+		event: MouseEvent<HTMLDivElement>,
+	) => {
+		const target = event.target as HTMLElement
+		if (target.closest("a, button, form, input, textarea, select")) {
+			return
+		}
+		router.push(`/dashboard/events/${eventId}`)
+	}
+
 	return (
 		<div className="mt-6 space-y-4">
 			{events.map(event => {
@@ -50,7 +64,8 @@ export default function ManagerEventsList({
 				return (
 					<div
 						key={event.id}
-						className="rounded-2xl border border-zinc-200 px-4 py-4"
+						className="cursor-pointer rounded-2xl border border-zinc-200 px-4 py-4 transition hover:border-zinc-300"
+						onClick={eventClick => handleCardClick(event.id, eventClick)}
 					>
 						<div className="flex flex-wrap items-start justify-between gap-3">
 							<div className="flex items-start gap-4">
@@ -68,7 +83,7 @@ export default function ManagerEventsList({
 								<div>
 									<h3 className="text-lg font-semibold text-zinc-900">
 										<Link
-											href={`/events/${event.id}`}
+											href={`/dashboard/events/${event.id}`}
 											className="hover:underline"
 										>
 											{event.title}

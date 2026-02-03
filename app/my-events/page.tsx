@@ -52,7 +52,6 @@ function renderEventCard(registration: PopulatedRegistration) {
 						</span>
 					</div>
 					<p className="text-sm text-zinc-600">{event.location}</p>
-					<p className="text-sm text-zinc-600">{event.description}</p>
 				</div>
 			</div>
 		</div>
@@ -118,31 +117,23 @@ export default async function MyEventsPage() {
 		registration => registration.event,
 	)
 	const upcoming = validRegistrations
-		.filter(
-			registration => new Date(registration.event!.date) >= now,
-		)
+		.filter(registration => new Date(registration.event!.date) >= now)
 		.sort(
 			(a, b) =>
-				new Date(a.event!.date).getTime() -
-				new Date(b.event!.date).getTime(),
+				new Date(a.event!.date).getTime() - new Date(b.event!.date).getTime(),
 		)
 	const past = validRegistrations
-		.filter(
-			registration => new Date(registration.event!.date) < now,
-		)
+		.filter(registration => new Date(registration.event!.date) < now)
 		.sort(
 			(a, b) =>
-				new Date(b.event!.date).getTime() -
-				new Date(a.event!.date).getTime(),
+				new Date(b.event!.date).getTime() - new Date(a.event!.date).getTime(),
 		)
 
 	return (
 		<div className="min-h-screen">
 			<main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-10">
 				<section className="rounded-3xl border border-zinc-200 bg-white p-8 shadow-sm">
-					<h1 className="text-2xl font-semibold text-zinc-900">
-						My events
-					</h1>
+					<h1 className="text-2xl font-semibold text-zinc-900">My events</h1>
 					<p className="mt-2 text-sm text-zinc-500">
 						Upcoming and past events you have registered for.
 					</p>

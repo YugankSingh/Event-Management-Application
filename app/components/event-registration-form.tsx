@@ -11,12 +11,14 @@ type EventRegistrationFormProps = {
 	eventId: string
 	isRegistered: boolean
 	isFull: boolean
+	isDeadlinePassed: boolean
 }
 
 export default function EventRegistrationForm({
 	eventId,
 	isRegistered,
 	isFull,
+	isDeadlinePassed,
 }: EventRegistrationFormProps) {
 	const [state, formAction] = useFormState(registerForEvent, initialState)
 	const lastMessageRef = useRef("")
@@ -39,14 +41,20 @@ export default function EventRegistrationForm({
 			<input type="hidden" name="eventId" value={eventId} />
 			<button
 				type="submit"
-				disabled={isRegistered || isFull}
+				disabled={isRegistered || isFull || isDeadlinePassed}
 				className={`w-full rounded-2xl px-4 py-2 text-sm font-semibold transition ${
-					isRegistered || isFull
+					isRegistered || isFull || isDeadlinePassed
 						? "cursor-not-allowed bg-emerald-100 text-emerald-700"
 						: "bg-zinc-900 text-white hover:bg-zinc-800"
 				}`}
 			>
-				{isRegistered ? "Registered" : isFull ? "Event full" : "Register"}
+				{isRegistered
+					? "Registered"
+					: isFull
+						? "Event full"
+						: isDeadlinePassed
+							? "Registration closed"
+							: "Register"}
 			</button>
 		</form>
 	)

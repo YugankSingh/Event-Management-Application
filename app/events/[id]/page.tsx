@@ -70,6 +70,15 @@ export default async function EventDetailsPage({
 	})
 	const capacity = typeof event.capacity === "number" ? event.capacity : null
 	const isFull = capacity !== null && registrationCount >= capacity
+	const remainingSeats =
+		capacity !== null ? Math.max(capacity - registrationCount, 0) : null
+	const deadlineTime = event.registrationDeadline
+		? new Date(event.registrationDeadline).getTime()
+		: null
+	const isDeadlinePassed =
+		deadlineTime !== null && !Number.isNaN(deadlineTime)
+			? Date.now() > deadlineTime
+			: false
 
 	let isRegistered = false
 	if (session?.user && session.user.role === "user") {
@@ -110,11 +119,24 @@ export default async function EventDetailsPage({
 						<p className="text-sm text-zinc-600">{event.location}</p>
 						<p className="text-base text-zinc-600">{event.description}</p>
 						<div className="rounded-2xl bg-zinc-50 px-4 py-3 text-sm text-zinc-600">
-							Registrations so far: {registrationCount}
+							<div>
+								Filled: {registrationCount}
+								{capacity !== null && (
+									<span className="ml-2 text-zinc-500">
+										/ {capacity} capacity
+									</span>
+								)}
+							</div>
 							{capacity !== null && (
-								<span className="ml-2 text-zinc-500">
-									/ {capacity} capacity
-								</span>
+								<div className="mt-1 text-zinc-600">
+									Remaining: {remainingSeats}
+								</div>
+							)}
+							{event.registrationDeadline && (
+								<div className="mt-1 text-zinc-600">
+									Registration deadline:{" "}
+									{new Date(event.registrationDeadline).toLocaleString()}
+								</div>
 							)}
 						</div>
 					</div>
@@ -135,9 +157,9 @@ export default async function EventDetailsPage({
 							/>
 							<button
 								type="submit"
-								disabled={isRegistered || isFull}
+								disabled={isRegistered || isFull || isDeadlinePassed}
 								className={`w-full rounded-2xl px-4 py-2 text-sm font-semibold transition ${
-									isRegistered || isFull
+									isRegistered || isFull || isDeadlinePassed
 										? "cursor-not-allowed bg-emerald-100 text-emerald-700"
 										: "bg-zinc-900 text-white hover:bg-zinc-800"
 								}`}
@@ -146,7 +168,9 @@ export default async function EventDetailsPage({
 									? "Registered"
 									: isFull
 										? "Event full"
-										: "Register"}
+										: isDeadlinePassed
+											? "Registration closed"
+											: "Register"}
 							</button>
 						</form>
 					) : session?.user ? (

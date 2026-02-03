@@ -61,6 +61,21 @@ export default function ManagerEventForm() {
 						className="w-full rounded-2xl border border-zinc-200 px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-400"
 					/>
 				</div>
+				<div className="space-y-2">
+					<label className="text-sm font-medium" htmlFor="registrationDeadline">
+						Registration deadline
+					</label>
+					<input
+						id="registrationDeadline"
+						name="registrationDeadline"
+						type="datetime-local"
+						required
+						className="w-full rounded-2xl border border-zinc-200 px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-zinc-400"
+					/>
+					<p className="text-xs text-zinc-500">
+						Must be before the event date.
+					</p>
+				</div>
 			</div>
 
 			<div className="grid gap-4 md:grid-cols-2">
