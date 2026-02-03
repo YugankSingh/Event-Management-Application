@@ -2,11 +2,13 @@ import Link from "next/link"
 import mongoose from "mongoose"
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/auth"
+import { redirect } from "next/navigation"
 import dbConnect from "@/lib/mongodb"
 import Event from "@/models/Event"
 import Registration from "@/models/Registration"
 import ManagerEventEditForm from "@/app/dashboard/manager-event-edit-form"
 import EventRegistrantsExport from "@/app/dashboard/event-registrants-export"
+import { deleteEvent } from "@/app/lib/actions"
 
 export const dynamic = "force-dynamic"
 
@@ -137,10 +139,31 @@ export default async function ManagerEventPage({ params }: PageProps) {
 									</h2>
 									<p className="mt-1 text-sm text-zinc-600">{event.location}</p>
 								</div>
-								<EventRegistrantsExport
-									eventTitle={event.title}
-									registrants={registrants}
-								/>
+								<div className="flex flex-wrap items-center gap-2">
+									<EventRegistrantsExport
+										eventTitle={event.title}
+										registrants={registrants}
+									/>
+									<form
+										action={async formData => {
+											"use server"
+											await deleteEvent(formData)
+											redirect("/dashboard")
+										}}
+									>
+										<input
+											type="hidden"
+											name="eventId"
+											value={event._id.toString()}
+										/>
+										<button
+											type="submit"
+											className="rounded-2xl border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-600 transition hover:border-rose-300 hover:bg-rose-50"
+										>
+											Delete event
+										</button>
+									</form>
+								</div>
 							</div>
 							<div className="mt-4 grid gap-2 text-sm text-zinc-600">
 								<div>

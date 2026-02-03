@@ -27,7 +27,9 @@ export default function NotificationBell() {
 			if (!res.ok) return
 			const data = await res.json()
 			setUnreadCount(data.unreadCount || 0)
-			setNotifications(Array.isArray(data.notifications) ? data.notifications : [])
+			setNotifications(
+				Array.isArray(data.notifications) ? data.notifications : [],
+			)
 		} catch {
 			// ignore
 		}
@@ -58,9 +60,7 @@ export default function NotificationBell() {
 					body: JSON.stringify({}),
 				})
 				setUnreadCount(0)
-				setNotifications(prev =>
-					prev.map(item => ({ ...item, isRead: true })),
-				)
+				setNotifications(prev => prev.map(item => ({ ...item, isRead: true })))
 			} catch {
 				// ignore
 			}
@@ -108,9 +108,7 @@ export default function NotificationBell() {
 									<p className="text-sm font-semibold text-zinc-900">
 										{item.title}
 									</p>
-									<p className="mt-1 text-xs text-zinc-600">
-										{item.message}
-									</p>
+									<p className="mt-1 text-xs text-zinc-600">{item.message}</p>
 									<p className="mt-2 text-xs text-zinc-400">
 										{new Date(item.createdAt).toLocaleString()}
 									</p>

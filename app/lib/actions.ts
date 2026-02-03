@@ -16,6 +16,50 @@ type ActionResult = {
 	success?: string
 }
 
+export async function registerUser(
+	prevState: ActionResult | undefined,
+	formData: FormData,
+): Promise<ActionResult> {
+	const name = String(formData.get("name") || "").trim()
+	const email = String(formData.get("email") || "")
+		.toLowerCase()
+		.trim()
+	const password = String(formData.get("password") || "")
+	const role = String(formData.get("role") || "user")
+
+	if (!name || !email || !password) {
+		return { error: "All fields are required." }
+	}
+
+	if (!/[\w.+-]+@[\w.-]+\.[\w-]+/.test(email)) {
+		return { error: "Please enter a valid email address." }
+	}
+
+	if (password.length < 6) {
+		return { error: "Password must be at least 6 characters." }
+	}
+
+	if (!["user", "manager"].includes(role)) {
+		return { error: "Invalid role selection." }
+	}
+
+	await dbConnect()
+
+	const existing = await User.findOne({ email }).lean()
+	if (existing) {
+		return { error: "An account with this email already exists." }
+	}
+
+	const hashedPassword = await bcrypt.hash(password, 10)
+	await User.create({ name, email, password: hashedPassword, role })
+
+	if (role === "manager") {
+		redirect("/auth/signin?registered=1&next=/dashboard")
+	}
+
+	redirect("/auth/signin?registered=1")
+}
+
 export async function createEvent(
 	prevState: ActionResult | undefined,
 	formData: FormData,

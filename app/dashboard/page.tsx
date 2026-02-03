@@ -4,7 +4,6 @@ import { authOptions } from "@/auth"
 import dbConnect from "@/lib/mongodb"
 import Event from "@/models/Event"
 import Registration from "@/models/Registration"
-import { deleteEvent } from "@/app/lib/actions"
 import ManagerEventsList, {
 	ManagerEvent,
 } from "@/app/dashboard/ManagerEventsList"
@@ -62,26 +61,12 @@ export default async function DashboardPage() {
 		{ $group: { _id: "$event", count: { $sum: 1 } } },
 	])
 
-	const registrations = await Registration.find({ event: { $in: eventIds } })
-		.populate("user", "name email")
-		.select("event user")
-		.lean()
-
 	const registrationMap = new Map(
 		registrationByEvent.map((entry: any) => [
 			entry._id.toString(),
 			entry.count,
 		]),
 	)
-	const registrantsMap = new Map<string, { name: string; email: string }[]>()
-	registrations.forEach((registration: any) => {
-		const eventId = registration.event.toString()
-		const user = registration.user
-		if (!user) return
-		const existing = registrantsMap.get(eventId) || []
-		existing.push({ name: user.name, email: user.email })
-		registrantsMap.set(eventId, existing)
-	})
 
 	const serializedEvents: ManagerEvent[] = events.map((event: any) => ({
 		id: event._id.toString(),
@@ -95,9 +80,6 @@ export default async function DashboardPage() {
 	const registrationCounts = Object.fromEntries(
 		Array.from(registrationMap.entries()),
 	)
-
-	const registrantsByEvent: Record<string, { name: string; email: string }[]> =
-		Object.fromEntries(Array.from(registrantsMap.entries()))
 
 	return (
 		<div className="min-h-screen px-4 py-10">
@@ -190,11 +172,6 @@ export default async function DashboardPage() {
 						<ManagerEventsList
 							events={serializedEvents}
 							registrationCounts={registrationCounts}
-							registrantsByEvent={registrantsByEvent}
-							onDelete={async formData => {
-								"use server"
-								await deleteEvent(formData)
-							}}
 						/>
 					)}
 				</div>
